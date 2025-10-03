@@ -1,0 +1,101 @@
+# Motor Configuration File
+# ========================
+# 
+# Educational Note:
+#   YAML files are commonly used in ROS2 for configuration.
+#   Benefits:
+#   - Human-readable
+#   - Easy to edit without recompiling
+#   - Can be version controlled
+#   - Supports comments for documentation
+#
+# This file contains all tunable parameters for the stepper motor system.
+# Modify these values to match your specific hardware setup.
+
+# Motor Physical Parameters
+# --------------------------
+motor:
+  # Steps per revolution (without microstepping)
+  # Common values:
+  #   - 200 steps = 1.8° per step (most common)
+  #   - 400 steps = 0.9° per step (high resolution)
+  steps_per_rev: 200
+  
+  # Microstep setting configured on your driver
+  # Common values: 1, 2, 4, 8, 16, 32
+  # Higher microstepping = smoother motion but lower torque per step
+  # Must match the DIP switch or jumper settings on your driver!
+  microstep_setting: 16
+  
+  # Maximum rotational velocity (degrees per second)
+  # Lower this if your motor:
+  #   - Misses steps at high speeds
+  #   - Makes excessive noise
+  #   - Loses position accuracy
+  # Typical range: 90-360 deg/s
+  max_velocity: 60.0
+  
+  # Acceleration (degrees per second²)
+  # Controls how quickly the motor speeds up/slows down
+  # Lower values = smoother motion but slower response
+  # Higher values = faster response but more mechanical stress
+  # Typical range: 180-720 deg/s²
+  acceleration: 360.0
+
+# Serial Communication Parameters
+# --------------------------------
+serial:
+  # USB serial port
+  # Linux:   /dev/ttyACM0, /dev/ttyUSB0
+  # macOS:   /dev/cu.usbmodem*
+  # Windows: COM3, COM4, etc.
+  # 
+  # To find your port on Linux:
+  #   ls /dev/tty*
+  #   dmesg | grep tty  (after plugging in Teensy)
+  port: '/dev/ttyACM0'
+  
+  # Baud rate - communication speed
+  # MUST match the value in the Teensy firmware!
+  # Common values: 9600, 19200, 38400, 57600, 115200, 230400
+  # Higher is generally better, 115200 is a good default
+  baudrate: 115200
+  
+  # Read timeout in seconds
+  # How long to wait for a response from Teensy
+  timeout: 1.0
+
+# ROS2 Communication Parameters
+# ------------------------------
+ros:
+  # Topic name for angle commands
+  # Publishers send to this topic, subscribers listen on this topic
+  # Convention: lowercase with underscores
+  topic_name: 'motor_angle'
+  
+  # Queue size for message buffering
+  # Higher values allow more messages to be buffered if processing is slow
+  # Typical range: 10-100
+  # For real-time control, smaller is often better (reduces latency)
+  queue_size: 10
+
+# Pin Assignments (for documentation - actual pins set in Teensy firmware)
+# -------------------------------------------------------------------------
+# These are not used by the ROS2 nodes but documented here for reference
+teensy_pins:
+  step_pin: 2      # Digital pin for step pulses
+  dir_pin: 3       # Digital pin for direction control
+  enable_pin: 4    # Digital pin for motor enable (LOW = enabled)
+
+# Safety Limits
+# -------------
+safety:
+  # Minimum angle (degrees)
+  min_angle: 0.0
+  
+  # Maximum angle (degrees)
+  max_angle: 360.0
+  
+  # Enable software limits
+  # If true, commands outside min/max range will be rejected
+  enforce_limits: true
